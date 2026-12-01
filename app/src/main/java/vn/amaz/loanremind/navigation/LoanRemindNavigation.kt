@@ -22,6 +22,9 @@ import vn.amaz.loanremind.feature.settings.SettingsScreen
 import vn.amaz.loanremind.feature.workflow.WorkflowScreen
 import vn.amaz.loanremind.feature.workflow.DocumentImportScreen
 import vn.amaz.loanremind.feature.workflow.FinancialReviewScreen
+import vn.amaz.loanremind.feature.workflow.MessageReviewScreen
+import vn.amaz.loanremind.feature.workflow.SmsDeliveryScreen
+import vn.amaz.loanremind.feature.workflow.ZaloDeliveryScreen
 
 private object Routes {
     const val Home = "home"
@@ -76,12 +79,17 @@ fun LoanRemindNavigation(modifier: Modifier = Modifier, navController: NavHostCo
                     )
                 } else if (step == 2) {
                     FinancialReviewScreen(onBack = { navController.popBackStack() }, onNext = { navController.navigate(Routes.workflow(3)) })
+                } else if (step == 3) {
+                    MessageReviewScreen(onBack = { navController.popBackStack() })
+                } else if (step == 4) {
+                    SmsDeliveryScreen(onBack = { navController.popBackStack() }, onOpenZalo = { navController.navigate("zalo") })
                 } else {
                     WorkflowScreen(step = step, onBack = { navController.popBackStack() }, onNext = { nextStep ->
                         if (nextStep <= 4) navController.navigate(Routes.workflow(nextStep)) else navController.popBackStack(Routes.Home, false)
                     })
                 }
             }
+            composable("zalo") { ZaloDeliveryScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }

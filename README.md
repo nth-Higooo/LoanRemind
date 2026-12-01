@@ -4,7 +4,7 @@
 
 ## Trạng thái
 
-Phase 01 — Project Foundation. Hiện chỉ có màn hình khởi động tối thiểu; các tính năng OCR, dữ liệu, camera và gửi thông báo chưa được triển khai.
+Đã hoàn thành các phase nền tảng đến Phase 14. APK debug có thể build; OCR thực tế, thiết bị SMS/Zalo, mã hóa Room và backup portable vẫn cần kiểm chứng/triển khai riêng.
 
 ## Phát triển
 
@@ -13,3 +13,13 @@ Phase 01 — Project Foundation. Hiện chỉ có màn hình khởi động tố
 - Min SDK 26; không yêu cầu backend, tài khoản hay dịch vụ trả phí.
 
 Xem [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) và [AGENTS.md](AGENTS.md) trước khi bắt đầu một phase.
+
+## Build nhanh
+
+```sh
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+export ANDROID_HOME=/home/hiennguyen/Android/Sdk
+./gradlew :app:assembleDebug
+```
+
+APK debug: `app/build/outputs/apk/debug/app-debug.apk`.

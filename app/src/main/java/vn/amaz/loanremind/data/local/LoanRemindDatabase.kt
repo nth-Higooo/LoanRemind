@@ -17,7 +17,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NotificationEntity::class,
         SendAttemptEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class LoanRemindDatabase : RoomDatabase() {
@@ -39,5 +39,11 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         database.execSQL("ALTER TABLE statement_images ADD COLUMN qualityMessage TEXT")
         database.execSQL("ALTER TABLE statement_images ADD COLUMN contentHash TEXT")
         database.execSQL("CREATE INDEX IF NOT EXISTS index_statement_images_contentHash ON statement_images(contentHash)")
+    }
+}
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE notifications ADD COLUMN channel TEXT NOT NULL DEFAULT 'SMS'")
     }
 }

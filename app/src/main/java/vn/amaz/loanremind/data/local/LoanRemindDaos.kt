@@ -76,6 +76,8 @@ interface ExtractedLoanRecordDao {
 interface MessageTemplateDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(template: MessageTemplateEntity)
     @Query("SELECT * FROM message_templates WHERE isDefault = 1 LIMIT 1") fun observeDefault(): Flow<MessageTemplateEntity?>
+    @Query("SELECT * FROM message_templates WHERE isDefault = 1 LIMIT 1") suspend fun findDefault(): MessageTemplateEntity?
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsert(template: MessageTemplateEntity)
 }
 
 @Dao
@@ -83,12 +85,17 @@ interface NotificationDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(notification: NotificationEntity)
     @Query("SELECT * FROM notifications WHERE statementId = :statementId ORDER BY borrowerId") fun observeForStatement(statementId: String): Flow<List<NotificationEntity>>
     @Query("UPDATE notifications SET status = :status, confirmedAtEpochMs = :confirmedAtEpochMs WHERE id = :id") suspend fun updateStatus(id: String, status: String, confirmedAtEpochMs: Long?)
+    @Query("SELECT * FROM notifications WHERE statementId = :statementId AND channel = 'ZALO' AND status = 'CONFIRMED' ORDER BY borrowerId") fun observePendingZalo(statementId: String): Flow<List<NotificationEntity>>
+    @Query("UPDATE notifications SET status = 'MANUALLY_CONFIRMED', confirmedAtEpochMs = :confirmedAtEpochMs WHERE id = :id AND status = 'CONFIRMED'") suspend fun confirmManual(id: String, confirmedAtEpochMs: Long?): Int
 }
 
 @Dao
 interface SendAttemptDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(attempt: SendAttemptEntity)
     @Query("SELECT * FROM send_attempts WHERE notificationId = :notificationId ORDER BY attemptedAtEpochMs") fun observeForNotification(notificationId: String): Flow<List<SendAttemptEntity>>
+    @Query("SELECT * FROM send_attempts WHERE notificationId = :notificationId AND attemptKey = :attemptKey LIMIT 1") suspend fun findByAttemptKey(notificationId: String, attemptKey: String): SendAttemptEntity?
+    @Query("UPDATE send_attempts SET status = :status WHERE id = :id") suspend fun updateStatus(id: String, status: String)
+    @Query("UPDATE send_attempts SET status = :status WHERE notificationId = :notificationId AND channel = 'SMS'") suspend fun updateSmsStatus(notificationId: String, status: String)
 }
 
 @Dao

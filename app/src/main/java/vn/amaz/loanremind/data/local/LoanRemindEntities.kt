@@ -113,6 +113,7 @@ data class NotificationEntity(
     val recipientSnapshot: String,
     val messageSnapshot: String,
     val amountSnapshotVnd: Long?,
+    val channel: String = "SMS",
     val status: String,
     val confirmedAtEpochMs: Long?,
 )
