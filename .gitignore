@@ -1,0 +1,23 @@
+.gradle/
+build/
+*/build/
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Sensitive financial records and local OCR material
+*.pdf
+*.csv
+*.xlsx
+*.xls
+*.numbers
+statements/
+financial-records/
+ocr-fixtures/private/
+*.keystore
+*.jks
+*.pem
+*.p12
