@@ -39,6 +39,7 @@ abstract class BorrowerGraphDao {
 interface ContactMappingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsert(mapping: ContactMappingEntity)
     @Query("SELECT * FROM contact_mappings WHERE borrowerId = :borrowerId") fun observeForBorrower(borrowerId: String): Flow<ContactMappingEntity?>
+    @Query("SELECT * FROM contact_mappings ORDER BY borrowerId") fun observeAll(): Flow<List<ContactMappingEntity>>
 }
 
 @Dao
@@ -47,6 +48,7 @@ interface MonthlyStatementDao {
     @Query("SELECT * FROM monthly_statements WHERE period = :period") suspend fun findByPeriod(period: String): MonthlyStatementEntity?
     @Query("SELECT * FROM monthly_statements ORDER BY period DESC") fun observeAll(): Flow<List<MonthlyStatementEntity>>
     @Query("UPDATE monthly_statements SET deadlineEpochDay = :deadlineEpochDay, updatedAtEpochMs = :updatedAtEpochMs WHERE id = :id") suspend fun updateDeadline(id: String, deadlineEpochDay: Long, updatedAtEpochMs: Long)
+    @Query("UPDATE monthly_statements SET period = :period, deadlineEpochDay = :deadlineEpochDay, updatedAtEpochMs = :updatedAtEpochMs WHERE id = :id") suspend fun updatePeriodAndDeadline(id: String, period: String, deadlineEpochDay: Long, updatedAtEpochMs: Long)
 }
 
 @Dao
@@ -67,6 +69,7 @@ interface ExtractedLoanRecordDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(record: ExtractedLoanRecordEntity)
     @Query("SELECT * FROM extracted_loan_records WHERE statementId = :statementId ORDER BY sourceRowReference") fun observeForStatement(statementId: String): Flow<List<ExtractedLoanRecordEntity>>
     @Query("SELECT COUNT(*) FROM extracted_loan_records WHERE statementId = :statementId") suspend fun countForStatement(statementId: String): Int
+    @Query("UPDATE extracted_loan_records SET borrowerNameCorrected = :borrowerName, loanProgramCorrected = :loanProgram, interestCorrectedVnd = :interestVnd, savingsContributionVnd = :savingsVnd, reviewStatus = :reviewStatus WHERE id = :id") suspend fun updateReviewValues(id: String, borrowerName: String?, loanProgram: String?, interestVnd: Long?, savingsVnd: Long?, reviewStatus: String)
 }
 
 @Dao

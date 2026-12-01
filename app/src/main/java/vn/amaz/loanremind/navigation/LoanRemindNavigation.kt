@@ -21,6 +21,7 @@ import vn.amaz.loanremind.feature.home.HomeScreen
 import vn.amaz.loanremind.feature.settings.SettingsScreen
 import vn.amaz.loanremind.feature.workflow.WorkflowScreen
 import vn.amaz.loanremind.feature.workflow.DocumentImportScreen
+import vn.amaz.loanremind.feature.workflow.FinancialReviewScreen
 
 private object Routes {
     const val Home = "home"
@@ -73,6 +74,8 @@ fun LoanRemindNavigation(modifier: Modifier = Modifier, navController: NavHostCo
                         onBack = { navController.popBackStack() },
                         onContinue = { navController.navigate(Routes.workflow(2)) },
                     )
+                } else if (step == 2) {
+                    FinancialReviewScreen(onBack = { navController.popBackStack() }, onNext = { navController.navigate(Routes.workflow(3)) })
                 } else {
                     WorkflowScreen(step = step, onBack = { navController.popBackStack() }, onNext = { nextStep ->
                         if (nextStep <= 4) navController.navigate(Routes.workflow(nextStep)) else navController.popBackStack(Routes.Home, false)
