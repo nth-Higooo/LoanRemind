@@ -57,14 +57,22 @@ fun LoanRemindNavigation(modifier: Modifier = Modifier, navController: NavHostCo
         },
     ) { paddingValues ->
         NavHost(navController, startDestination = Routes.Home, modifier = Modifier.padding(paddingValues)) {
-            composable(Routes.Home) { HomeScreen({ navController.navigate(Routes.workflow(1)) }, { navController.navigate(Routes.Settings) }) }
+            composable(Routes.Home) {
+                HomeScreen(
+                    onStartWorkflow = { navController.navigate(Routes.workflow(1)) },
+                    onOpenSettings = { navController.navigate(Routes.Settings) },
+                )
+            }
             composable(Routes.Contacts) { ContactsScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.History) { HistoryScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.Settings) { SettingsScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.Workflow) { entry ->
                 val step = entry.arguments?.getString("step")?.toIntOrNull() ?: 1
                 if (step == 1) {
-                    DocumentImportScreen(onBack = { navController.popBackStack() }, onContinue = { navController.navigate(Routes.workflow(2)) })
+                    DocumentImportScreen(
+                        onBack = { navController.popBackStack() },
+                        onContinue = { navController.navigate(Routes.workflow(2)) },
+                    )
                 } else {
                     WorkflowScreen(step = step, onBack = { navController.popBackStack() }, onNext = { nextStep ->
                         if (nextStep <= 4) navController.navigate(Routes.workflow(nextStep)) else navController.popBackStack(Routes.Home, false)

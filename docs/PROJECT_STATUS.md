@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 06 — Multi-image Document Import.
+Phase 08 — Production OCR and Statement Table Extraction checkpoint.
 
 ## Completed
 
@@ -21,6 +21,12 @@ Phase 06 — Multi-image Document Import.
 - Added Room instrumentation tests covering duplicate records, multiple loans, period/deadline persistence, missing savings and relationships.
 - Added CameraX capture, Android Photo Picker multi-select, private app storage copying, per-image Room metadata/status, thumbnail loading and replace/remove actions.
 - Connected the “Chụp bảng kê” workflow step to the import screen; OCR and image quality validation remain out of scope.
+- Added local image quality processing with EXIF orientation correction, configurable size/lighting/blur heuristics, duplicate detection and independent persistent image states.
+- Added a migration for quality messages and content hashes, interrupted-processing recovery, and Vietnamese retake/error messages in the import screen.
+- Added `docs/IMAGE_QUALITY.md` documenting the heuristic scope and calibration limitations.
+- Added a normalized-coordinate, template-based statement table parser with row grouping, aggregate-row classification, required-field validation, duplicate detection and integer VND parsing.
+- Added synthetic instrumentation fixtures covering multiple/aggregate rows, leading-zero loan identifiers, missing interest and duplicate identifiers.
+- Added `docs/OCR_EXTRACTION.md` documenting the tested checkpoint and unresolved production-readiness evidence.
 
 ## Verification
 
@@ -37,14 +43,20 @@ Phase 06 — Multi-image Document Import.
 - `./gradlew :app:assembleDebug --console=plain --no-daemon`: BUILD SUCCESSFUL after Phase 06 fixes.
 - `./gradlew :app:testDebugUnitTest --console=plain --no-daemon`: BUILD SUCCESSFUL; no JVM unit tests exist.
 - `./gradlew :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL; 0 errors, 58 warnings.
+- `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL; parser and instrumentation sources compile.
+- `./gradlew :app:assembleDebug --console=plain --no-daemon`: BUILD SUCCESSFUL after Phase 07 changes.
+- `./gradlew :app:assembleDebugAndroidTest --console=plain --no-daemon`: BUILD SUCCESSFUL; validator instrumentation tests compile.
+- `./gradlew :app:testDebugUnitTest :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL; JVM unit-test task has no tests, lint has no errors.
 
 ## Next action
 
-Run `connectedDebugAndroidTest` when ADB/device access is available, then wait for the next explicitly requested phase. Do not begin Phase 07.
+Run `connectedDebugAndroidTest` when ADB/device access is available, then stop at this checkpoint. Do not advance to a later phase.
 
 ## Blockers / decisions
 
 - Lint warnings remain for target/dependency update suggestions, deprecated backup attribute, missing app icon, and non-blocking Compose API guidance.
 - Room instrumentation tests are compiled but not executed because ADB/device access is unavailable.
 - Camera permission, real capture, Photo Picker behavior, restart persistence and large-batch memory behavior require device/emulator verification.
+- Quality thresholds are not calibrated against representative samples; perspective/glare/crop detection remains conservative and heuristic.
+- ML Kit has not been executed against the attached statement because ADB/device access is unavailable. Therefore extraction accuracy, engine selection, OCR persistence integration and end-to-end structural acceptance remain unresolved.
 - OCR reliability, ML Kit accuracy, coordinate reconstruction, orientation handling and Tesseract comparison remain unverified.

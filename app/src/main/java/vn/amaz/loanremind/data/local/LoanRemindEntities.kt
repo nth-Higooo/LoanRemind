@@ -53,14 +53,16 @@ data class MonthlyStatementEntity(
 @Entity(
     tableName = "statement_images",
     foreignKeys = [androidx.room.ForeignKey(entity = MonthlyStatementEntity::class, parentColumns = ["id"], childColumns = ["statementId"], onDelete = androidx.room.ForeignKey.CASCADE)],
-    indices = [Index("statementId"), Index(value = ["statementId", "sourceReference"], unique = true)],
+    indices = [Index("statementId"), Index("contentHash"), Index(value = ["statementId", "sourceReference"], unique = true)],
 )
 data class StatementImageEntity(
     @PrimaryKey val id: String,
     val statementId: String,
     val sourceReference: String,
     val orientationDegrees: Int,
-    val qualityStatus: String,
+    val qualityStatus: String = "ADDED",
+    val qualityMessage: String? = null,
+    val contentHash: String? = null,
 )
 
 @Entity(

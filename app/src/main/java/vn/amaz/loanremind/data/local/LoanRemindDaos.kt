@@ -53,9 +53,13 @@ interface MonthlyStatementDao {
 interface StatementImageDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(image: StatementImageEntity)
     @Query("SELECT * FROM statement_images WHERE id = :id") suspend fun findById(id: String): StatementImageEntity?
+    @Query("SELECT * FROM statement_images WHERE statementId = :statementId ORDER BY sourceReference") suspend fun findForStatement(statementId: String): List<StatementImageEntity>
     @Query("SELECT * FROM statement_images WHERE statementId = :statementId ORDER BY sourceReference") fun observeForStatement(statementId: String): Flow<List<StatementImageEntity>>
     @Query("DELETE FROM statement_images WHERE id = :id") suspend fun deleteById(id: String)
-    @Query("UPDATE statement_images SET sourceReference = :sourceReference, orientationDegrees = :orientationDegrees, qualityStatus = :qualityStatus WHERE id = :id") suspend fun updateSource(id: String, sourceReference: String, orientationDegrees: Int, qualityStatus: String)
+    @Query("SELECT * FROM statement_images WHERE statementId = :statementId AND contentHash = :contentHash LIMIT 1") suspend fun findByContentHash(statementId: String, contentHash: String): StatementImageEntity?
+    @Query("UPDATE statement_images SET qualityStatus = 'ADDED', qualityMessage = 'Ảnh cần kiểm tra lại.' WHERE qualityStatus = 'PROCESSING'") suspend fun resetInterruptedProcessing()
+    @Query("UPDATE statement_images SET sourceReference = :sourceReference, orientationDegrees = :orientationDegrees, qualityStatus = :qualityStatus, qualityMessage = NULL, contentHash = NULL WHERE id = :id") suspend fun updateSource(id: String, sourceReference: String, orientationDegrees: Int, qualityStatus: String)
+    @Query("UPDATE statement_images SET qualityStatus = :qualityStatus, qualityMessage = :qualityMessage, contentHash = :contentHash, orientationDegrees = :orientationDegrees WHERE id = :id") suspend fun updateQuality(id: String, qualityStatus: String, qualityMessage: String?, contentHash: String?, orientationDegrees: Int)
 }
 
 @Dao

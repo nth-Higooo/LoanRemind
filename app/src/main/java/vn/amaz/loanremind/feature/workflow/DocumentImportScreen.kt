@@ -63,6 +63,8 @@ import vn.amaz.loanremind.data.local.MonthlyStatementEntity
 import vn.amaz.loanremind.data.local.StatementImageEntity
 import vn.amaz.loanremind.data.repository.DocumentImportRepository
 import vn.amaz.loanremind.data.repository.LocalMonthlyStatementRepository
+import vn.amaz.loanremind.document.quality.ImageQualityProcessor
+import vn.amaz.loanremind.document.quality.ImageQualityState
 import vn.amaz.loanremind.core.ui.theme.LoanRemindTokens
 
 @Composable
@@ -71,6 +73,7 @@ fun DocumentImportScreen(onBack: () -> Unit, onContinue: () -> Unit, modifier: M
     val database = remember { DatabaseProvider.get(context) }
     val repository = remember { DocumentImportRepository(context, database) }
     val statementRepository = remember { LocalMonthlyStatementRepository(database) }
+    val qualityProcessor = remember { ImageQualityProcessor(context, database) }
     var statementId by remember { mutableStateOf<String?>(null) }
     var images by remember { mutableStateOf<List<StatementImageEntity>>(emptyList()) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -80,7 +83,10 @@ fun DocumentImportScreen(onBack: () -> Unit, onContinue: () -> Unit, modifier: M
     LaunchedEffect(Unit) {
         val statement = statementRepository.getOrCreate(java.time.YearMonth.now())
         statementId = statement.id
-        repository.observeImages(statement.id).collect { images = it }
+        repository.observeImages(statement.id).collect {
+            images = it
+            qualityProcessor.processStatement(statement.id)
+        }
     }
 
     val importUris = rememberLauncherForActivityResult(PickMultipleVisualMedia(20)) { uris ->
@@ -136,7 +142,7 @@ private fun ImportedImageRow(image: StatementImageEntity, onReplace: () -> Unit,
             if (bitmap != null) Image(bitmap!!, contentDescription = "Ảnh bảng kê", modifier = Modifier.height(80.dp).clip(RoundedCornerShape(12.dp)))
             Column(Modifier.weight(1f)) {
                 Text("Ảnh ${image.id.take(6)}", style = MaterialTheme.typography.titleMedium)
-                Text(image.qualityStatus, color = LoanRemindTokens.SecondaryText, style = MaterialTheme.typography.bodyMedium)
+                Text(userFacingStatus(image.qualityStatus, image.qualityMessage), color = if (image.qualityStatus == ImageQualityState.RETAKE_REQUIRED.name) LoanRemindTokens.Error else LoanRemindTokens.SecondaryText, style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SecondaryActionButton("Thay ảnh", onReplace)
                     SecondaryActionButton("Xóa", onRemove)
@@ -144,6 +150,15 @@ private fun ImportedImageRow(image: StatementImageEntity, onReplace: () -> Unit,
             }
         }
     }
+}
+
+private fun userFacingStatus(status: String, message: String?): String = when (status) {
+    ImageQualityState.PROCESSING.name -> "Đang kiểm tra ảnh…"
+    ImageQualityState.QUALITY_PASSED.name -> "Ảnh đạt yêu cầu sơ bộ"
+    ImageQualityState.RETAKE_REQUIRED.name -> message ?: "Ảnh chưa rõ chữ. Vui lòng chụp lại."
+    ImageQualityState.DUPLICATE.name -> message ?: "Ảnh trùng với ảnh đã thêm."
+    ImageQualityState.INVALID.name -> message ?: "Tệp ảnh không hợp lệ."
+    else -> "Đang chờ kiểm tra"
 }
 
 @Composable

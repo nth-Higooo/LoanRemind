@@ -25,7 +25,7 @@ class DocumentImportRepository(private val context: Context, private val databas
             if (sourceLength > 0 && StatFs(context.filesDir.path).availableBytes < sourceLength) throw IOException("Insufficient private storage")
             context.contentResolver.openInputStream(sourceUri)?.use { input -> target.outputStream().use { output -> input.copyTo(output, DEFAULT_BUFFER_SIZE) } }
                 ?: throw IOException("Source image is unavailable")
-            StatementImageEntity(id, statementId, target.absolutePath, 0, "IMPORTED").also { database.statementImageDao().insert(it) }
+            StatementImageEntity(id, statementId, target.absolutePath, 0, "ADDED").also { database.statementImageDao().insert(it) }
         }
     }
 
@@ -35,7 +35,7 @@ class DocumentImportRepository(private val context: Context, private val databas
             val target = File(current.sourceReference)
             context.contentResolver.openInputStream(sourceUri)?.use { input -> target.outputStream().use { output -> input.copyTo(output, DEFAULT_BUFFER_SIZE) } }
                 ?: throw IOException("Replacement source is unavailable")
-            database.statementImageDao().updateSource(imageId, target.absolutePath, 0, "IMPORTED")
+            database.statementImageDao().updateSource(imageId, target.absolutePath, 0, "ADDED")
         }
     }
 
