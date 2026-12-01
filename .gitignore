@@ -17,6 +17,7 @@ captures/
 statements/
 financial-records/
 ocr-fixtures/private/
+ocr-fixtures/
 *.keystore
 *.jks
 *.pem
