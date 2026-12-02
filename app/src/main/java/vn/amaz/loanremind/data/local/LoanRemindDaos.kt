@@ -67,8 +67,15 @@ interface StatementImageDao {
 @Dao
 interface ExtractedLoanRecordDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(record: ExtractedLoanRecordEntity)
+    @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertAll(records: List<ExtractedLoanRecordEntity>)
     @Query("SELECT * FROM extracted_loan_records WHERE statementId = :statementId ORDER BY sourceRowReference") fun observeForStatement(statementId: String): Flow<List<ExtractedLoanRecordEntity>>
     @Query("SELECT COUNT(*) FROM extracted_loan_records WHERE statementId = :statementId") suspend fun countForStatement(statementId: String): Int
+    @Query("DELETE FROM extracted_loan_records WHERE statementId = :statementId") suspend fun deleteForStatement(statementId: String)
+    @androidx.room.Transaction
+    suspend fun replaceForStatement(statementId: String, records: List<ExtractedLoanRecordEntity>) {
+        deleteForStatement(statementId)
+        insertAll(records)
+    }
     @Query("UPDATE extracted_loan_records SET borrowerNameCorrected = :borrowerName, loanProgramCorrected = :loanProgram, interestCorrectedVnd = :interestVnd, savingsContributionVnd = :savingsVnd, reviewStatus = :reviewStatus WHERE id = :id") suspend fun updateReviewValues(id: String, borrowerName: String?, loanProgram: String?, interestVnd: Long?, savingsVnd: Long?, reviewStatus: String)
 }
 

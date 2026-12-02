@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +66,7 @@ import vn.amaz.loanremind.data.repository.DocumentImportRepository
 import vn.amaz.loanremind.data.repository.LocalMonthlyStatementRepository
 import vn.amaz.loanremind.document.quality.ImageQualityProcessor
 import vn.amaz.loanremind.document.quality.ImageQualityState
+import vn.amaz.loanremind.document.ocr.StatementOcrService
 import vn.amaz.loanremind.core.ui.theme.LoanRemindTokens
 
 @Composable
@@ -79,6 +81,8 @@ fun DocumentImportScreen(onBack: () -> Unit, onContinue: () -> Unit, modifier: M
     var message by remember { mutableStateOf<String?>(null) }
     var cameraOpen by remember { mutableStateOf(false) }
     var pendingReplacement by remember { mutableStateOf<String?>(null) }
+    var ocrRunning by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         val statement = statementRepository.getOrCreate(java.time.YearMonth.now())
@@ -124,8 +128,21 @@ fun DocumentImportScreen(onBack: () -> Unit, onContinue: () -> Unit, modifier: M
                 ImportedImageRow(image, onReplace = { pendingReplacement = image.id; replaceLauncher.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, onRemove = { launchRemove(repository, image.id) { message = it } })
             }
         }
-        PrimaryActionButton("Đọc bảng kê", onContinue, modifier = Modifier.fillMaxWidth(), enabled = images.isNotEmpty())
-        Text("Chức năng OCR chưa được chạy ở phase này; ảnh chỉ được lưu an toàn để xử lý sau.", color = LoanRemindTokens.SecondaryText, style = MaterialTheme.typography.bodyMedium)
+        PrimaryActionButton("Đọc bảng kê", {
+            statementId?.let { id ->
+                ocrRunning = true
+                message = null
+                scope.launch {
+                    StatementOcrService(context, database).process(id).onSuccess {
+                        message = "Đã đọc ${it.recordCount} dòng. Vui lòng kiểm tra và xác nhận dữ liệu."
+                        onContinue()
+                    }.onFailure { message = "Không thể đọc bảng kê: ${it.message ?: "dữ liệu không hợp lệ"}" }
+                    ocrRunning = false
+                }
+            }
+        }, modifier = Modifier.fillMaxWidth(), enabled = images.isNotEmpty() && !ocrRunning)
+        if (ocrRunning) Text("Đang đọc bảng kê trên thiết bị…", color = LoanRemindTokens.SecondaryText, style = MaterialTheme.typography.bodyMedium)
+        Text("OCR chạy cục bộ bằng ML Kit. Mọi dòng đọc được vẫn phải được kiểm tra thủ công trước khi tiếp tục.", color = LoanRemindTokens.SecondaryText, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

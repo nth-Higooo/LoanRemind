@@ -8,7 +8,7 @@ Real names, loan identifiers and financial values from the attachment are intent
 
 ## Harness
 
-`document/ocr/MlKitOcrEngine.kt` is an isolated offline harness using the bundled Google ML Kit Latin Text Recognition model from `com.google.mlkit:text-recognition`. It returns line-element text, bounding boxes and elapsed processing time. It does not persist images or OCR output and is not connected to application navigation or business logic.
+`document/ocr/MlKitOcrEngine.kt` uses the bundled Google ML Kit Latin Text Recognition model from `com.google.mlkit:text-recognition` and returns line-element text, bounding boxes and elapsed processing time. `StatementOcrService` now runs this engine for quality-passed imported images, applies the stored EXIF orientation to coordinate dimensions, parses structural rows and persists only individual rows that pass required-field validation. OCR values remain `OCR_PENDING` until the user reviews them.
 
 The attached image remains outside the repository. Use a local `content://` or `file://` URI in a debug/instrumentation harness and keep all source images under the ignored `ocr-fixtures/` path.
 
@@ -24,7 +24,7 @@ The attached image remains outside the repository. Use a local `content://` or `
 
 ## Current execution result
 
-The source image was visually inspected, but an Android emulator/device is not accessible from the current ADB session (`ADB server didn't ACK` / smartsocket permission failure). Therefore ML Kit recognition, rotated/blurry/cropped comparisons, bounding-box reconstruction and processing-time measurements have not been executed. No accuracy result or engine recommendation is claimed.
+The source image was visually inspected, but an Android emulator/device is not accessible from the current ADB session (`ADB server didn't ACK` / smartsocket permission failure). The workflow is now wired, but recognition accuracy, rotated/blurry/cropped comparisons, bounding-box reconstruction and processing-time measurements still require a connected device and anonymized fixtures. No accuracy result or engine recommendation is claimed.
 
 ## Risks and mitigations
 

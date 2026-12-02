@@ -20,11 +20,12 @@ Phase 15 — Final QA, Visual Polish and APK Release verification.
 - Added monthly statement repository with day-3 deadline default and DataStore-backed workflow session state.
 - Added Room instrumentation tests covering duplicate records, multiple loans, period/deadline persistence, missing savings and relationships.
 - Added CameraX capture, Android Photo Picker multi-select, private app storage copying, per-image Room metadata/status, thumbnail loading and replace/remove actions.
-- Connected the “Chụp bảng kê” workflow step to the import screen; OCR and image quality validation remain out of scope.
+- Connected the “Chụp bảng kê” workflow step to local OCR processing and the financial review screen.
 - Added local image quality processing with EXIF orientation correction, configurable size/lighting/blur heuristics, duplicate detection and independent persistent image states.
 - Added a migration for quality messages and content hashes, interrupted-processing recovery, and Vietnamese retake/error messages in the import screen.
 - Added `docs/IMAGE_QUALITY.md` documenting the heuristic scope and calibration limitations.
 - Added a normalized-coordinate, template-based statement table parser with row grouping, aggregate-row classification, required-field validation, duplicate detection and integer VND parsing.
+- Added `StatementOcrService` to run ML Kit on quality-passed images, account for EXIF rotation, reject invalid/duplicate rows and atomically persist reviewable OCR records.
 - Added synthetic instrumentation fixtures covering multiple/aggregate rows, leading-zero loan identifiers, missing interest and duplicate identifiers.
 - Added `docs/OCR_EXTRACTION.md` documenting the tested checkpoint and unresolved production-readiness evidence.
 - Added the Vietnamese “Kiểm tra tiền thu” screen with period/deadline editing, grouped record cards, exact VND correction fields, zero-versus-missing savings input, autosave and incomplete-record blocking.
@@ -46,7 +47,7 @@ Phase 15 — Final QA, Visual Polish and APK Release verification.
 ## Verification
 
 - Environment verified with JDK 17, Gradle 8.10.2 and Android SDK 35. The Gradle Wrapper was generated in the working tree.
-- Source changes reviewed; no camera, OCR, database, contact mapping or messaging implementation was added.
+- Source changes reviewed; OCR workflow implementation added while camera, SMS and Zalo device integrations remain unverified.
 - `./gradlew :app:assembleDebug --console=plain --no-daemon`: BUILD SUCCESSFUL after ML Kit harness integration.
 - `./gradlew :app:testDebugUnitTest --console=plain --no-daemon`: BUILD SUCCESSFUL; no unit tests exist yet.
 - `./gradlew :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL; 0 errors, 19 warnings.
@@ -71,6 +72,7 @@ Phase 15 — Final QA, Visual Polish and APK Release verification.
 - Phase 15 final verification is recorded below after the final commands complete.
 - `./gradlew :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:assembleDebug :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL; JVM unit-test task reports `NO-SOURCE`, instrumentation APK compiled, debug APK and lint completed.
 - Verified APK: `app/build/outputs/apk/debug/app-debug.apk` (63,354,880 bytes).
+- `gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL after OCR workflow integration.
 
 ## Next action
 
@@ -82,9 +84,9 @@ No further phase is started. Use the physical-device checks in `docs/TEST_PLAN.m
 - Room instrumentation tests are compiled but not executed because ADB/device access is unavailable.
 - Camera permission, real capture, Photo Picker behavior, restart persistence and large-batch memory behavior require device/emulator verification.
 - Quality thresholds are not calibrated against representative samples; perspective/glare/crop detection remains conservative and heuristic.
-- ML Kit has not been executed against the attached statement because ADB/device access is unavailable. Therefore extraction accuracy, engine selection, OCR persistence integration and end-to-end structural acceptance remain unresolved.
-- OCR reliability, ML Kit accuracy, coordinate reconstruction, orientation handling and Tesseract comparison remain unverified.
-- The review screen is ready for persisted extracted records; because production OCR persistence is still blocked, an empty database correctly prevents progression rather than fabricating review data.
+- ML Kit has not been executed against the attached statement because ADB/device access is unavailable. Extraction accuracy, engine selection, Vietnamese OCR reliability and end-to-end structural acceptance remain unverified.
+- OCR persistence and workflow integration are implemented, but the normalized column template requires calibration against anonymized real-form samples.
+- The review screen now receives persisted OCR records; every record remains subject to manual correction and savings entry before progression.
 - Real Contact Picker behavior, multiple-number chooser presentation and contact changes require device verification; the picker callback currently uses the first returned phone number and does not request broad contact access.
 - End-to-end notification generation from verified OCR records remains blocked by the unresolved Phase 08 OCR persistence/recipient association checkpoint; the review screen intentionally shows an empty safe state rather than fabricating messages.
 - Native SMS, carrier delivery reports, dual-SIM selection and restart behavior require physical-device verification. Google Play SMS permission eligibility is not assumed; private APK distribution remains the target.
