@@ -13,6 +13,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import vn.amaz.loanremind.core.ui.PrimaryActionButton
+import vn.amaz.loanremind.core.ui.SecondaryActionButton
+import vn.amaz.loanremind.core.ui.GlassVariant
+import vn.amaz.loanremind.core.ui.LiquidGlass
 import vn.amaz.loanremind.core.ui.ScreenHeader
 import vn.amaz.loanremind.core.ui.StepIndicator
 import vn.amaz.loanremind.core.ui.theme.LoanRemindTokens
@@ -39,7 +42,9 @@ fun ZaloDeliveryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         StepIndicator(4, 4)
         current?.let { message ->
             Text(message.recipientSnapshot, style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
-            Text(message.messageSnapshot, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+            LiquidGlass(Modifier.fillMaxWidth(), GlassVariant.Frosted) {
+                Text(message.messageSnapshot, modifier = Modifier.fillMaxWidth().padding(20.dp))
+            }
             Text("Đã sao chép và mở Zalo chưa đồng nghĩa với đã gửi.", color = LoanRemindTokens.SecondaryText)
             PrimaryActionButton("Sao chép và mở Zalo", {
                 ZaloShareHelper.copyMessage(context, message.messageSnapshot)
@@ -48,7 +53,7 @@ fun ZaloDeliveryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 runCatching { context.startActivity(Intent.createChooser(intent, "Chia sẻ qua Zalo")) }.onFailure { status = "Không mở được Zalo; tin đã được sao chép để dán thủ công." }
                 status = "Sau khi gửi thủ công, hãy xác nhận bên dưới."
             }, Modifier.fillMaxWidth())
-            PrimaryActionButton("Tôi đã gửi xong", {
+            SecondaryActionButton("Tôi đã gửi xong", {
                 scope.launch {
                     if (database.notificationDao().confirmManual(message.id, System.currentTimeMillis()) == 1) {
                         pending = pending.drop(1); current = pending.firstOrNull(); status = "Đã ghi nhận xác nhận thủ công."

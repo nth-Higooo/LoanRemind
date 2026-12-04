@@ -121,3 +121,24 @@ Before completion: inspect `git diff --stat` and relevant diffs; confirm scope, 
 
 ## 11. Communication and handoff
 Respond concisely in the user's language (Vietnamese by default). For implementation tasks, report: outcome, important changed paths, verification, remaining risks/decisions and next action if needed. Do not paste entire files already written to disk or repeat unchanged architecture. Use short progress updates only when useful. Update the rolling handoff for meaningful milestones. Keep business decisions explicit and distinguish observed facts from assumptions.
+## Design and UI/UX Workflow
+
+For tasks involving UI/UX, visual design, styling,
+component development or interface redesign:
+
+- Use $ui-ux-pro-max for design intelligence,
+  UX analysis and design system recommendations.
+- Use $premium-ui-design for visual direction,
+  typography, accessibility and implementation quality.
+- Use additional relevant skills only when necessary.
+- Follow the existing project design system.
+- Inspect only relevant files and components.
+- Do not modify unrelated business logic.
+- Do not introduce unnecessary dependencies.
+- Implement changes in small, verifiable stages.
+- Perform visual validation before marking UI tasks complete.
+
+For non-UI tasks, do not load design skills unless needed.
+
+If a required skill is unavailable, report the missing
+skill and continue using the project design guidelines.

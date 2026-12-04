@@ -1,9 +1,9 @@
 <resources>
     <style name="Theme.LoanRemind" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#125C91</item>
-        <item name="android:navigationBarColor">#F5F7FA</item>
-        <item name="android:statusBarColor">#F5F7FA</item>
+        <item name="android:colorAccent">#176DA6</item>
+        <item name="android:navigationBarColor">#F3F7FB</item>
+        <item name="android:statusBarColor">#F3F7FB</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

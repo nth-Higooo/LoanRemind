@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -22,6 +19,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import vn.amaz.loanremind.core.ui.ScreenHeader
+import vn.amaz.loanremind.core.ui.LiquidGlass
+import vn.amaz.loanremind.core.ui.GlassVariant
+import vn.amaz.loanremind.core.ui.SearchField
+import vn.amaz.loanremind.core.ui.PrimaryActionButton
+import vn.amaz.loanremind.core.ui.SecondaryActionButton
+import vn.amaz.loanremind.core.ui.StatusIndicator
+import vn.amaz.loanremind.core.ui.StatusTone
 import vn.amaz.loanremind.core.ui.theme.LoanRemindTokens
 import vn.amaz.loanremind.data.local.*
 import vn.amaz.loanremind.domain.contact.PhoneNumberNormalizer
@@ -58,19 +62,25 @@ fun ContactsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val visible = borrowers.filter { it.displayName.contains(search, ignoreCase = true) }
     Column(modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ScreenHeader("Danh bạ", onNavigationClick = onBack)
-        OutlinedTextField(search, { search = it }, label = { Text("Tìm người vay") }, modifier = Modifier.fillMaxWidth())
-        Text("Người nhận đã xác nhận sẽ được ghi nhớ cho các kỳ sau.", color = LoanRemindTokens.SecondaryText)
+        SearchField(search, { search = it }, placeholder = "Tìm người vay")
+        Text("Chỉ người nhận bạn xác nhận mới được dùng cho các kỳ sau.", color = LoanRemindTokens.SecondaryText, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(visible, key = { it.id }) { borrower ->
                 val mapping = mappings.firstOrNull { it.borrowerId == borrower.id }
-                Card(Modifier.fillMaxWidth()) {
+                LiquidGlass(Modifier.fillMaxWidth(), GlassVariant.Frosted) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(borrower.displayName)
-                        Text(mapping?.smsAddress?.let { "Tin nhắn điện thoại: $it" } ?: "Chưa chọn người nhận SMS", color = LoanRemindTokens.SecondaryText)
-                        Text(mapping?.recognizableZaloReference?.let { "Zalo: $it" } ?: "Chưa lưu tham chiếu Zalo", color = LoanRemindTokens.SecondaryText)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { selectedBorrowerId = borrower.id; picker.launch(null) }) { Text("Tin nhắn điện thoại") }
-                            OutlinedButton(onClick = { zaloBorrower = borrower; zaloReference = mapping?.recognizableZaloReference.orEmpty() }) { Text("Tin nhắn Zalo") }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(borrower.displayName, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                                Text("Người nhận của kỳ thu", color = LoanRemindTokens.SecondaryText, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                            }
+                            StatusIndicator(if (mapping?.smsAddress != null || mapping?.recognizableZaloReference != null) "Đã lưu" else "Cần chọn", if (mapping?.smsAddress != null || mapping?.recognizableZaloReference != null) StatusTone.Success else StatusTone.Warning)
+                        }
+                        Text(mapping?.smsAddress?.let { "Điện thoại: $it" } ?: "Chưa chọn số điện thoại", color = LoanRemindTokens.SecondaryText, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                        Text(mapping?.recognizableZaloReference?.let { "Zalo: $it" } ?: "Chưa lưu tham chiếu Zalo", color = LoanRemindTokens.SecondaryText, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            PrimaryActionButton("Chọn số điện thoại", { selectedBorrowerId = borrower.id; picker.launch(null) }, modifier = Modifier.fillMaxWidth())
+                            SecondaryActionButton("Lưu tham chiếu Zalo", { zaloBorrower = borrower; zaloReference = mapping?.recognizableZaloReference.orEmpty() }, modifier = Modifier.fillMaxWidth())
                         }
                     }
                 }
@@ -82,8 +92,8 @@ fun ContactsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onDismissRequest = { zaloBorrower = null },
             title = { Text("Lưu tham chiếu Zalo") },
             text = { OutlinedTextField(zaloReference, { zaloReference = it }, label = { Text("Tên hiển thị hoặc tham chiếu") }) },
-            confirmButton = { Button(onClick = { scope.launch { val previous = mappings.firstOrNull { it.borrowerId == borrower.id }; database.contactMappingDao().upsert(ContactMappingEntity(previous?.id ?: UUID.randomUUID().toString(), borrower.id, previous?.smsAddress, zaloReference.trim().ifBlank { null }, System.currentTimeMillis())); zaloBorrower = null } }) { Text("Lưu") } },
-            dismissButton = { OutlinedButton(onClick = { zaloBorrower = null }) { Text("Hủy") } },
+            confirmButton = { PrimaryActionButton("Lưu", onClick = { scope.launch { val previous = mappings.firstOrNull { it.borrowerId == borrower.id }; database.contactMappingDao().upsert(ContactMappingEntity(previous?.id ?: UUID.randomUUID().toString(), borrower.id, previous?.smsAddress, zaloReference.trim().ifBlank { null }, System.currentTimeMillis())); zaloBorrower = null } }) },
+            dismissButton = { SecondaryActionButton("Hủy", onClick = { zaloBorrower = null }) },
         )
     }
 }

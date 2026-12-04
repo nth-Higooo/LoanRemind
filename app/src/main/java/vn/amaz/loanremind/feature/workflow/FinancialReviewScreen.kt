@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,6 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import vn.amaz.loanremind.core.ui.PrimaryActionButton
+import vn.amaz.loanremind.core.ui.GlassVariant
+import vn.amaz.loanremind.core.ui.LiquidGlass
 import vn.amaz.loanremind.core.ui.ScreenHeader
 import vn.amaz.loanremind.core.ui.StepIndicator
 import vn.amaz.loanremind.core.ui.theme.LoanRemindTokens
@@ -51,7 +52,7 @@ fun FinancialReviewScreen(onBack: () -> Unit, onNext: () -> Unit, modifier: Modi
             records = database.extractedLoanRecordDao().observeForStatement(it.id).first()
         }
     }
-    val incomplete = records.any { it.loanIdentifier.isBlank() || (it.interestCorrectedVnd ?: it.interestOriginalVnd) == null || it.savingsContributionVnd == null }
+    val incomplete = records.any { (it.interestCorrectedVnd ?: it.interestOriginalVnd) == null || it.savingsContributionVnd == null }
     Column(modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ScreenHeader("Kiểm tra tiền thu", onNavigationClick = onBack)
         StepIndicator(2, 4)
@@ -71,10 +72,11 @@ private fun RecordCard(database: vn.amaz.loanremind.data.local.LoanRemindDatabas
     var interest by remember(record.id) { mutableStateOf((record.interestCorrectedVnd ?: record.interestOriginalVnd)?.toString() ?: "") }
     var savings by remember(record.id) { mutableStateOf(record.savingsContributionVnd?.toString() ?: "") }
     val name = record.borrowerNameCorrected ?: record.borrowerNameOriginal ?: "Chưa có tên người vay"
-    Card(Modifier.fillMaxWidth()) {
+    LiquidGlass(Modifier.fillMaxWidth(), GlassVariant.Frosted) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(name, style = MaterialTheme.typography.titleLarge)
-            Text("Mã khoản vay: ${record.loanIdentifier}", style = MaterialTheme.typography.bodyLarge)
+            if (record.loanIdentifier.isNotBlank()) Text("Mã khoản vay: ${record.loanIdentifier}", style = MaterialTheme.typography.bodyLarge)
+            Text("Lãi tồn: ${record.arrearsInterestVnd?.let { "$it VND" } ?: "Không có"} • Lãi tháng này: ${record.monthlyInterestVnd?.let { "$it VND" } ?: "Chưa đọc"} • Tổng số: ${record.totalVnd?.let { "$it VND" } ?: "Chưa đọc"}", style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(interest, { value -> if (value.all(Char::isDigit)) { interest = value; saveRecord(database, record, interest, savings, onSaved) } }, label = { Text("Tiền lãi (VND)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
                 OutlinedTextField(savings, { value -> if (value.all(Char::isDigit)) { savings = value; saveRecord(database, record, interest, savings, onSaved) } }, label = { Text("Khoản gửi (VND)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))

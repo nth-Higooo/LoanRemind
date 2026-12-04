@@ -36,16 +36,18 @@ class StatementOcrService(
                     val imageHeight = if (rotated) dimensions.outWidth else dimensions.outHeight
                     val parsed = parser.parse(ocr.blocks, imageWidth, imageHeight)
                     require(parsed.errors.isEmpty()) { parsed.errors.joinToString(" ") }
-                    parsed.rows.filterNot { it.isAggregate }.forEach { row ->
-                        val identifier = requireNotNull(row.loanIdentifier) { "Thiếu mã khoản vay ở ${image.id.take(6)}." }
+                    parsed.rows.filterNot { it.isAggregate }.take(1).forEach { row ->
                         add(
                             ExtractedLoanRecordEntity(
                                 id = UUID.randomUUID().toString(), statementId = statementId,
                                 sourceImageId = image.id, sourceRowReference = "${image.id}: ${row.rowReference}",
                                 loanAccountId = null, borrowerNameOriginal = row.borrowerName,
-                                borrowerNameCorrected = row.borrowerName, loanIdentifier = identifier,
+                                borrowerNameCorrected = row.borrowerName, loanIdentifier = row.loanIdentifier ?: "",
                                 loanProgramOriginal = row.loanProgram, loanProgramCorrected = row.loanProgram,
-                                interestOriginalVnd = row.interestVnd, interestCorrectedVnd = row.interestVnd,
+                                interestOriginalVnd = row.totalVnd, interestCorrectedVnd = row.totalVnd,
+                                arrearsInterestVnd = row.arrearsInterestVnd,
+                                monthlyInterestVnd = row.monthlyInterestVnd,
+                                totalVnd = row.totalVnd,
                                 savingsContributionVnd = null, rowType = "INDIVIDUAL", reviewStatus = "OCR_PENDING",
                             ),
                         )
@@ -53,8 +55,6 @@ class StatementOcrService(
                 }
             }
             require(parsedRecords.isNotEmpty()) { "OCR không tìm thấy dòng khoản vay hợp lệ." }
-            val identifiers = parsedRecords.map { it.loanIdentifier }
-            require(identifiers.size == identifiers.toSet().size) { "OCR phát hiện mã khoản vay trùng trong kỳ." }
             database.extractedLoanRecordDao().replaceForStatement(statementId, parsedRecords)
             OcrProcessingResult(parsedRecords.size, emptyList())
         }
@@ -65,8 +65,11 @@ class StatementOcrService(
         val DEFAULT_COLUMNS = TableColumnRanges(
             borrower = 0.05f..0.27f,
             program = 0.27f..0.42f,
-            loanIdentifier = 0.42f..0.62f,
-            interest = 0.70f..0.92f,
+            loanIdentifier = 0.42f..0.55f,
+            interest = 0.80f..0.94f,
+            arrearsInterest = 0.55f..0.68f,
+            monthlyInterest = 0.68f..0.80f,
+            total = 0.80f..0.94f,
         )
     }
 }

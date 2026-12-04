@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 15 — Final QA, Visual Polish and APK Release verification.
+UX-06 — Strict visual QA checkpoint completed; high-impact back-navigation and edge-to-edge inset defects fixed.
 
 ## Completed
 
@@ -26,6 +26,8 @@ Phase 15 — Final QA, Visual Polish and APK Release verification.
 - Added `docs/IMAGE_QUALITY.md` documenting the heuristic scope and calibration limitations.
 - Added a normalized-coordinate, template-based statement table parser with row grouping, aggregate-row classification, required-field validation, duplicate detection and integer VND parsing.
 - Added `StatementOcrService` to run ML Kit on quality-passed images, account for EXIF rotation, reject invalid/duplicate rows and atomically persist reviewable OCR records.
+- Updated OCR extraction to read columns 2, 7, 8 and 9 from only the first row, allow missing arrears interest, ignore later detail rows, and persist separate financial values with Room migration v3→v4.
+- Applied semantic Premium Liquid Glass tokens, accessible typography, deterministic vector logo, refined shared buttons/cards/navigation, and Home/Android theme styling; no OCR, financial, messaging or navigation behavior was changed.
 - Added synthetic instrumentation fixtures covering multiple/aggregate rows, leading-zero loan identifiers, missing interest and duplicate identifiers.
 - Added `docs/OCR_EXTRACTION.md` documenting the tested checkpoint and unresolved production-readiness evidence.
 - Added the Vietnamese “Kiểm tra tiền thu” screen with period/deadline editing, grouped record cards, exact VND correction fields, zero-versus-missing savings input, autosave and incomplete-record blocking.
@@ -73,10 +75,23 @@ Phase 15 — Final QA, Visual Polish and APK Release verification.
 - `./gradlew :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:assembleDebug :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL; JVM unit-test task reports `NO-SOURCE`, instrumentation APK compiled, debug APK and lint completed.
 - Verified APK: `app/build/outputs/apk/debug/app-debug.apk` (63,354,880 bytes).
 - `gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL after OCR workflow integration.
+- `gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug --console=plain --no-daemon`: BUILD SUCCESSFUL after UI-01→UI-05 redesign.
+- Current-session verification could not start: wrapper cache is read-only and system Gradle cannot open its daemon socket in the sandbox; `git diff --check` passes.
+- UX-01 added an isolated Material Lab preview and documented the no-false-backdrop-blur decision in `docs/UX_01_LIQUID_GLASS.md`.
+- UX-02 consolidated function-specific components and state previews; see `docs/UX_02_COMPONENT_LIBRARY.md`.
+- UX-03 added Room-backed current-month state mapping and Home state previews; see `docs/UX_03_HOME_EXPERIENCE.md`.
+- UX-04A improved document-import hierarchy, validation gating, recovery messaging, touch targets, and state previews; OCR/quality business logic remains unchanged.
+- UX-05A improved recipient mapping hierarchy, message preview readability, confirmation wording, and persisted confirmation recovery; SMS/Zalo behavior remains unchanged.
+- UX-06 reviewed representative UI surfaces, fixed the fallback back icon and floating navigation inset handling, and documented render/QA limitations in `docs/UX_06_VISUAL_QA.md`.
+- UX-06 refinement pass removed repeated gradient-card treatment, replaced stock transparent navigation with a custom selected-state composition, and standardized control icons; no business behavior changed.
 
 ## Next action
 
-No further phase is started. Use the physical-device checks in `docs/TEST_PLAN.md` before private distribution.
+Run the documented device/emulator visual QA matrix when ADB access is available. No new functionality was introduced in UX-06.
+
+The Figma-to-Compose visual migration is now applied across the shared app surfaces and existing workflow screens. The app uses the Figma palette, LiquidGlass fallback material, optical edge highlights, pressed-state motion, centered icon controls and function-specific cards/buttons without changing OCR, financial, recipient, SMS, Zalo or navigation business rules.
+
+Verification for this migration: `GRADLE_USER_HOME=/tmp/loanremind-gradle ./gradlew :app:assembleDebug --console=plain --no-daemon` and `GRADLE_USER_HOME=/tmp/loanremind-gradle ./gradlew :app:lintDebug --console=plain --no-daemon` both passed. Device/emulator screenshot QA remains pending because ADB access is unavailable.
 
 ## Blockers / decisions
 

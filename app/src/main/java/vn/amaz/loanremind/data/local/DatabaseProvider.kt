@@ -7,6 +7,6 @@ object DatabaseProvider {
     @Volatile private var instance: LoanRemindDatabase? = null
 
     fun get(context: Context): LoanRemindDatabase = instance ?: synchronized(this) {
-        instance ?: Room.databaseBuilder(context.applicationContext, LoanRemindDatabase::class.java, "loan_remind.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+        instance ?: Room.databaseBuilder(context.applicationContext, LoanRemindDatabase::class.java, "loan_remind.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
     }
 }

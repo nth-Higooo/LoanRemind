@@ -7,6 +7,9 @@ data class TableColumnRanges(
     val program: ClosedFloatingPointRange<Float>,
     val loanIdentifier: ClosedFloatingPointRange<Float>,
     val interest: ClosedFloatingPointRange<Float>,
+    val arrearsInterest: ClosedFloatingPointRange<Float> = interest,
+    val monthlyInterest: ClosedFloatingPointRange<Float> = interest,
+    val total: ClosedFloatingPointRange<Float> = interest,
 )
 
 data class ParsedStatementRow(
@@ -15,6 +18,9 @@ data class ParsedStatementRow(
     val loanProgram: String?,
     val loanIdentifier: String?,
     val interestVnd: Long?,
+    val arrearsInterestVnd: Long?,
+    val monthlyInterestVnd: Long?,
+    val totalVnd: Long?,
     val isAggregate: Boolean,
     val sourceBoxes: List<OcrTextBlock>,
 )
@@ -48,8 +54,8 @@ class StatementTableParser(private val columns: TableColumnRanges) {
         val errors = rows.flatMap { row ->
             buildList {
                 if (!row.isAggregate && row.borrowerName.isNullOrBlank()) add("Thiếu tên người vay ở dòng ${row.rowReference}.")
-                if (!row.isAggregate && row.loanIdentifier.isNullOrBlank()) add("Thiếu mã khoản vay ở dòng ${row.rowReference}.")
-                if (!row.isAggregate && row.interestVnd == null) add("Thiếu tiền lãi cột 9 ở dòng ${row.rowReference}.")
+                if (!row.isAggregate && row.monthlyInterestVnd == null) add("Thiếu lãi tháng này cột 8 ở dòng ${row.rowReference}.")
+                if (!row.isAggregate && row.totalVnd == null) add("Thiếu tổng số cột 9 ở dòng ${row.rowReference}.")
             }
         }.toMutableList()
         val identifiers = rows.filterNot { it.isAggregate }.mapNotNull { it.loanIdentifier }
@@ -62,8 +68,18 @@ class StatementTableParser(private val columns: TableColumnRanges) {
         val borrower = textIn(columns.borrower)
         val identifier = textIn(columns.loanIdentifier)?.filter { it.isLetterOrDigit() || it == '-' }
         val interestText = textIn(columns.interest)
-        val aggregate = listOfNotNull(borrower, interestText).any { AGGREGATE.containsMatchIn(it) } || identifier == null && interestText != null
-        return ParsedStatementRow("row-$index", borrower, textIn(columns.program), identifier, parseVnd(interestText), aggregate, blocks)
+        val arrearsText = textIn(columns.arrearsInterest)
+        val monthlyText = textIn(columns.monthlyInterest)
+        val totalText = textIn(columns.total)
+        val numericValues = blocks.mapNotNull { block ->
+            parseVnd(block.text)?.let { value -> centerX(block, imageWidth) to value }
+        }.sortedBy { it.first }.map { it.second }
+        val totalValue = numericValues.lastOrNull() ?: parseVnd(totalText ?: interestText)
+        val monthlyValue = numericValues.getOrNull(numericValues.lastIndex - 1) ?: parseVnd(monthlyText ?: interestText)
+        val arrearsValue = numericValues.getOrNull(numericValues.lastIndex - 2) ?: parseVnd(arrearsText)
+        val aggregate = listOfNotNull(borrower, interestText, monthlyText, totalText).any { AGGREGATE.containsMatchIn(it) }
+        return ParsedStatementRow("row-$index", borrower, textIn(columns.program), identifier,
+            totalValue, arrearsValue, monthlyValue, totalValue, aggregate, blocks)
     }
 
     private fun centerX(block: OcrTextBlock, imageWidth: Int): Float = (block.left + block.right) / 2f / imageWidth

@@ -32,7 +32,7 @@ private fun HistoryPeriodCard(statement: MonthlyStatementEntity, notifications: 
     val delivered = notifications.count { it.status == "DELIVERED" }
     val zaloConfirmed = notifications.count { it.status == "MANUALLY_CONFIRMED" }
     val unresolved = notifications.count { it.status == "UNKNOWN" || it.status == "FAILED" || it.status == "CONFIRMED" }
-    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    LiquidGlass(Modifier.fillMaxWidth(), GlassVariant.Frosted) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(statement.period, style = MaterialTheme.typography.titleLarge)
         Text("Hạn chót: ${deadline.dayOfMonth}/${deadline.monthValue}")
         Text("Thông báo: ${notifications.size} • SMS đã gửi: $submitted • Đã báo giao: $delivered")

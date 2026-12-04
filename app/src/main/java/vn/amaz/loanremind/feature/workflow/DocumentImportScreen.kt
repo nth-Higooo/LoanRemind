@@ -14,6 +14,8 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview as ComposePreview
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -59,6 +60,11 @@ import vn.amaz.loanremind.core.ui.PrimaryActionButton
 import vn.amaz.loanremind.core.ui.ScreenHeader
 import vn.amaz.loanremind.core.ui.SecondaryActionButton
 import vn.amaz.loanremind.core.ui.StepIndicator
+import vn.amaz.loanremind.core.ui.EmptyState
+import vn.amaz.loanremind.core.ui.FeedbackSurface
+import vn.amaz.loanremind.core.ui.FeedbackTone
+import vn.amaz.loanremind.core.ui.GlassVariant
+import vn.amaz.loanremind.core.ui.LiquidGlass
 import vn.amaz.loanremind.data.local.DatabaseProvider
 import vn.amaz.loanremind.data.local.MonthlyStatementEntity
 import vn.amaz.loanremind.data.local.StatementImageEntity
@@ -114,19 +120,35 @@ fun DocumentImportScreen(onBack: () -> Unit, onContinue: () -> Unit, modifier: M
         return
     }
 
+    val hasBlockingImages = images.any { it.qualityStatus != ImageQualityState.QUALITY_PASSED.name }
+    val hasImages = images.isNotEmpty()
+
     Column(modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ScreenHeader("Chụp bảng kê", onNavigationClick = onBack)
         StepIndicator(1, 4)
-        Text("${images.size} ảnh đã thêm", style = MaterialTheme.typography.titleMedium)
-        PrimaryActionButton("Chụp ảnh", {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) cameraOpen = true else permissionLauncher.launch(Manifest.permission.CAMERA)
-        }, modifier = Modifier.fillMaxWidth())
-        SecondaryActionButton("Chọn ảnh có sẵn", { importUris.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth())
-        if (message != null) Text(message!!, color = LoanRemindTokens.Error, style = MaterialTheme.typography.bodyMedium)
+        Text("Thêm từng trang bảng kê", style = MaterialTheme.typography.titleLarge)
+        Text("Chụp đủ sáng, giữ thẳng máy và để toàn bộ bảng nằm trong khung hình.", style = MaterialTheme.typography.bodyLarge, color = LoanRemindTokens.SecondaryText)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            PrimaryActionButton("Chụp ảnh", {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) cameraOpen = true else permissionLauncher.launch(Manifest.permission.CAMERA)
+            }, modifier = Modifier.fillMaxWidth())
+            SecondaryActionButton("Chọn ảnh có sẵn", { importUris.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth())
+        }
+        if (message != null) ImportNotice(message!!, isError = true)
+        if (!hasImages) {
+            EmptyState("Chưa có ảnh bảng kê", "Ảnh được lưu riêng trên thiết bị và sẽ được kiểm tra trước khi đọc.")
+        } else {
+            Text("${images.size} ảnh đã thêm", style = MaterialTheme.typography.titleMedium)
+        }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f, fill = false)) {
             items(images, key = { it.id }) { image ->
                 ImportedImageRow(image, onReplace = { pendingReplacement = image.id; replaceLauncher.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }, onRemove = { launchRemove(repository, image.id) { message = it } })
             }
+        }
+        if (hasBlockingImages && hasImages) {
+            FeedbackSurface("Cần thay ảnh trước khi tiếp tục", "Mỗi ảnh phải đạt kiểm tra sơ bộ. Chọn “Thay ảnh” ở đúng dòng cần xử lý.", FeedbackTone.Warning)
+        } else if (hasImages) {
+            FeedbackSurface("Ảnh đã sẵn sàng", "Bạn vẫn sẽ kiểm tra lại các dòng OCR ở bước tiếp theo.", FeedbackTone.Success)
         }
         PrimaryActionButton("Đọc bảng kê", {
             statementId?.let { id ->
@@ -140,8 +162,8 @@ fun DocumentImportScreen(onBack: () -> Unit, onContinue: () -> Unit, modifier: M
                     ocrRunning = false
                 }
             }
-        }, modifier = Modifier.fillMaxWidth(), enabled = images.isNotEmpty() && !ocrRunning)
-        if (ocrRunning) Text("Đang đọc bảng kê trên thiết bị…", color = LoanRemindTokens.SecondaryText, style = MaterialTheme.typography.bodyMedium)
+        }, modifier = Modifier.fillMaxWidth(), enabled = hasImages && !hasBlockingImages && !ocrRunning)
+        if (ocrRunning) FeedbackSurface("Đang đọc bảng kê", "Đang xử lý trên thiết bị…", FeedbackTone.Neutral, loading = true)
         Text("OCR chạy cục bộ bằng ML Kit. Mọi dòng đọc được vẫn phải được kiểm tra thủ công trước khi tiếp tục.", color = LoanRemindTokens.SecondaryText, style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -154,17 +176,27 @@ private fun ImportedImageRow(image: StatementImageEntity, onReplace: () -> Unit,
             BitmapFactory.decodeFile(image.sourceReference, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap()
         }
     }
-    Card(colors = CardDefaults.cardColors(containerColor = LoanRemindTokens.Surface)) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (bitmap != null) Image(bitmap!!, contentDescription = "Ảnh bảng kê", modifier = Modifier.height(80.dp).clip(RoundedCornerShape(12.dp)))
-            Column(Modifier.weight(1f)) {
+    LiquidGlass(Modifier.fillMaxWidth(), GlassVariant.Frosted) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (bitmap != null) Image(bitmap!!, contentDescription = "Ảnh bảng kê", modifier = Modifier.height(96.dp).clip(RoundedCornerShape(12.dp)))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Ảnh ${image.id.take(6)}", style = MaterialTheme.typography.titleMedium)
                 Text(userFacingStatus(image.qualityStatus, image.qualityMessage), color = if (image.qualityStatus == ImageQualityState.RETAKE_REQUIRED.name) LoanRemindTokens.Error else LoanRemindTokens.SecondaryText, style = MaterialTheme.typography.bodyMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SecondaryActionButton("Thay ảnh", onReplace)
-                    SecondaryActionButton("Xóa", onRemove)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    SecondaryActionButton("Thay ảnh", onReplace, modifier = Modifier.fillMaxWidth())
+                    SecondaryActionButton("Xóa ảnh", onRemove, modifier = Modifier.fillMaxWidth())
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ImportNotice(message: String, isError: Boolean) {
+    LiquidGlass(Modifier.fillMaxWidth(), if (isError) GlassVariant.Tinted else GlassVariant.Frosted) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(if (isError) "Chưa hoàn tất" else "Thông tin", style = MaterialTheme.typography.titleMedium, color = if (isError) LoanRemindTokens.Error else LoanRemindTokens.PrimaryText)
+            Text(message, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -224,4 +256,20 @@ private fun launchReplace(repository: DocumentImportRepository, imageId: String,
 
 private fun launchRemove(repository: DocumentImportRepository, imageId: String, onMessage: (String) -> Unit) {
     kotlinx.coroutines.CoroutineScope(Dispatchers.Main).launch { repository.removeImage(imageId).onFailure { onMessage("Không thể xóa ảnh.") } }
+}
+
+@ComposePreview(showBackground = true, widthDp = 390, heightDp = 900)
+@Composable
+private fun DocumentImportStatePreview() {
+    vn.amaz.loanremind.core.ui.theme.LoanRemindTheme {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            ScreenHeader("Chụp bảng kê")
+            StepIndicator(1, 4)
+            Text("Thêm từng trang bảng kê", style = MaterialTheme.typography.titleLarge)
+            EmptyState("Chưa có ảnh bảng kê", "Ảnh được lưu riêng trên thiết bị và sẽ được kiểm tra trước khi đọc.")
+            FeedbackSurface("Đang kiểm tra ảnh", "Đang xử lý trên thiết bị…", FeedbackTone.Neutral, loading = true)
+            ImportNotice("Ảnh chưa đủ rõ. Hãy chụp lại trong nơi đủ sáng.", isError = true)
+            FeedbackSurface("Ảnh đã sẵn sàng", "Bạn vẫn sẽ kiểm tra lại các dòng OCR ở bước tiếp theo.", FeedbackTone.Success)
+        }
+    }
 }

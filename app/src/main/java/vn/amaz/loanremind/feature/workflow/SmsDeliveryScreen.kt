@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import vn.amaz.loanremind.core.ui.PrimaryActionButton
+import vn.amaz.loanremind.core.ui.SecondaryActionButton
 import vn.amaz.loanremind.core.ui.ScreenHeader
 import vn.amaz.loanremind.core.ui.StepIndicator
 import vn.amaz.loanremind.core.ui.theme.LoanRemindTokens
@@ -37,6 +38,6 @@ fun SmsDeliveryScreen(onBack: () -> Unit, onOpenZalo: () -> Unit = {}, modifier:
         Text(message)
         PrimaryActionButton("Cấp quyền gửi SMS", { permissionRequested = true; permissionLauncher.launch(Manifest.permission.SEND_SMS) }, Modifier.fillMaxWidth(), enabled = !permissionRequested && ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED)
         Text("Hãy kiểm tra từng người nhận trước khi gửi. Có thể dùng ứng dụng SMS hệ thống khi native SMS không khả dụng.", color = LoanRemindTokens.SecondaryText)
-        androidx.compose.material3.OutlinedButton(onClick = onOpenZalo, modifier = Modifier.fillMaxWidth()) { Text("Gửi tin nhắn Zalo") }
+        SecondaryActionButton("Gửi tin nhắn Zalo", onOpenZalo, modifier = Modifier.fillMaxWidth())
     }
 }

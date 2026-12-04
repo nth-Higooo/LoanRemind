@@ -10,25 +10,41 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 object LoanRemindTokens {
-    val DeepNavy = Color(0xFF102D46)
-    val PrimaryBlue = Color(0xFF125C91)
-    val OceanBlue = Color(0xFF3989B7)
-    val IceBlue = Color(0xFFEAF3FA)
-    val Background = Color(0xFFF5F7FA)
-    val Surface = Color(0xFFFFFFFF)
-    val PrimaryText = Color(0xFF14283D)
-    val SecondaryText = Color(0xFF536779)
-    val Border = Color(0xFFDCE5ED)
-    val Success = Color(0xFF16794B)
-    val Warning = Color(0xFFB45309)
+    // Figma source of truth: pale sea-glass environment with deep teal focal surfaces.
+    val MidnightNavy = Color(0xFF173F4A)
+    val DeepNavy = Color(0xFF2C6874)
+    val PrimaryBlue = Color(0xFF138B8D)
+    val OceanBlue = Color(0xFF2B9694)
+    val GlacierBlue = Color(0xFF9DD9DC)
+    val IceBlue = Color(0xFFD9F4F4)
+    val Background = Color(0xFFE8F4F5)
+    val Surface = Color(0xFFF8FCFB)
+    val ElevatedSurface = Color(0xFFFFFFFF)
+    val GlassSurface = Color(0xC7F8FCFB)
+    val PrimaryText = Color(0xFF173F4A)
+    val SecondaryText = Color(0xFF365E68)
+    val Disabled = Color(0xFF9BAEB2)
+    val Border = Color(0xFFD2E4E5)
+    val Success = Color(0xFF17765E)
+    val SuccessSurface = Color(0xFFD5F0E5)
+    val Warning = Color(0xFFB96D2D)
+    val WarningSurface = Color(0xFFFFE4C2)
     val Error = Color(0xFFB42318)
+    val ErrorSurface = Color(0xFFFFE0DE)
+    val Specular = Color.White
+}
+
+object LoanRemindMotion {
+    const val PressMillis = 120
+    const val SurfaceMillis = 220
+    const val ScreenMillis = 320
 }
 
 private val LoanRemindColors = lightColorScheme(
     primary = LoanRemindTokens.PrimaryBlue,
     onPrimary = LoanRemindTokens.Surface,
     primaryContainer = LoanRemindTokens.IceBlue,
-    onPrimaryContainer = LoanRemindTokens.DeepNavy,
+    onPrimaryContainer = LoanRemindTokens.MidnightNavy,
     secondary = LoanRemindTokens.OceanBlue,
     onSecondary = LoanRemindTokens.Surface,
     background = LoanRemindTokens.Background,
@@ -42,13 +58,13 @@ private val LoanRemindColors = lightColorScheme(
 )
 
 private val LoanRemindTypography = Typography(
-    displaySmall = TextStyle(fontSize = 30.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold),
-    headlineSmall = TextStyle(fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold),
-    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 18.sp, lineHeight = 26.sp),
+    displaySmall = TextStyle(fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold),
+    headlineSmall = TextStyle(fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold),
+    titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontSize = 18.sp, lineHeight = 27.sp),
     bodyMedium = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
-    labelLarge = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
+    labelLarge = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
 )
 
 @Composable
